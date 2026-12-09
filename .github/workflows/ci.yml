@@ -39,3 +39,47 @@ jobs:
           fi
           echo "$files" | docker run --rm -i -v "$PWD:/app" -w /app php:8.1-cli \
             sh -c 'status=0; while read -r f; do php -l "$f" || status=1; done; exit $status'
+
+  boot:
+    name: EC-CUBE 起動テスト
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: 起動（本体の取得、composer install、DB の初期化）
+        run: bin/eccube.sh up -d
+
+      - name: 起動完了を待つ（最大10分）
+        run: |
+          for i in $(seq 1 120); do
+            if curl -fs -o /dev/null http://localhost:8080/; then
+              echo "起動しました（$((i * 5))秒）"
+              exit 0
+            fi
+            if [ "$(docker inspect -f '{{.State.Running}}' ai_shop_01-ec-cube-1)" != "true" ]; then
+              echo "EC-CUBE のコンテナが停止しました" >&2
+              exit 1
+            fi
+            sleep 5
+          done
+          echo "10分以内に起動しませんでした" >&2
+          exit 1
+
+      - name: 画面が表示されるか確認
+        run: |
+          status=0
+          for path in / /admin/login; do
+            code=$(curl -s -o /dev/null -w '%{http_code}' "http://localhost:8080$path")
+            echo "$path → $code"
+            [ "$code" = "200" ] || status=1
+          done
+          exit $status
+
+      - name: 失敗したときに EC-CUBE のログを表示
+        if: failure()
+        run: |
+          bin/eccube.sh logs --tail 200 ec-cube
+          docker exec ai_shop_01-ec-cube-1 sh -c 'tail -n 100 var/log/*/*.log' || true
