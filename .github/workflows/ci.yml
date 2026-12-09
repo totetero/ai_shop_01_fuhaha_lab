@@ -1,0 +1,41 @@
+# プルリクごとに実行する基本チェック。
+# ここのジョブ名（name）は、ruleset の必須チェックとして登録する。名前を変えるときは ruleset も直す。
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+# 公開リポジトリなので、ワークフローに渡す権限は読み取りだけにする
+permissions:
+  contents: read
+
+# 同じブランチで新しく push されたら、古い実行は止める
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  lint:
+    name: 構文チェック
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      # 外部のアクションは、付け替えられないようにコミットのハッシュで固定する
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: シェルスクリプトのチェック（shellcheck）
+        run: shellcheck bin/*.sh
+
+      - name: PHP の構文チェック（php -l、EC-CUBE と同じ PHP 8.1）
+        run: |
+          files=$(find plugins -name '*.php' | sort)
+          if [ -z "$files" ]; then
+            echo "plugins/ に PHP ファイルがないので、チェックを省略します"
+            exit 0
+          fi
+          echo "$files" | docker run --rm -i -v "$PWD:/app" -w /app php:8.1-cli \
+            sh -c 'status=0; while read -r f; do php -l "$f" || status=1; done; exit $status'
