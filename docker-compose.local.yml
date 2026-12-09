@@ -1,0 +1,12 @@
+# ec-cube/ 付属の compose ファイルに重ねる、このプロジェクト用の設定（bin/eccube.sh から使う）。
+services:
+  ec-cube:
+    # 付属の設定はショップのポートが 8080 固定なので、EC_PORT で変えられるようにする。
+    # ports は複数ファイルを重ねると「追加」になるため、!override で置き換える。
+    ports: !override
+      - "${EC_PORT:-8080}:80"
+    # 自作プラグインは plugins/ で管理し、ec-cube/app/Plugin/ にマウントする。
+    # プラグインを追加したら、ここに1行ずつ追記する。
+    # volumes は重ねると「追加」になるので、付属の ".:/var/www/html" はそのまま残る。
+    # volumes:
+    #   - "../plugins/Example:/var/www/html/app/Plugin/Example:cached"

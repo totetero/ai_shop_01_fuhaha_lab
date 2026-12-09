@@ -31,3 +31,6 @@ Thumbs.db
 
 # Claude Code の個人設定
 .claude/settings.local.json
+
+# EC-CUBE 本体（bin/eccube.sh が公式リポジトリから取得するので管理しない）
+/ec-cube/
