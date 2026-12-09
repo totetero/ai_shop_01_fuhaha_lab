@@ -40,7 +40,8 @@ for plugin in "$ROOT"/plugins/*/; do
 done
 
 # コンテナ内の www-data を自分の UID/GID に合わせる（マウントしたソースを書き換えられるように）
-export UID GID="$(id -g)"
+GID="$(id -g)"
+export UID GID
 
 cd "$EC_DIR"
 exec docker compose --project-name ai_shop_01 \
