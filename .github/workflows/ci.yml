@@ -11,10 +11,11 @@ on:
 permissions:
   contents: read
 
-# 同じブランチで新しく push されたら、古い実行は止める
+# プルリクで新しく push されたら、古い実行は止める。
+# main ではマージごとの結果を残したいので止めない（どのマージで壊れたか追えるようにする）。
 concurrency:
   group: ci-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   lint:
