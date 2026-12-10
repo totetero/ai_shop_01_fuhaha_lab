@@ -1,0 +1,41 @@
+# 使っている EC-CUBE より新しい正式リリースが出ていないかを、週に1回確かめる。
+# 新しい版があれば Issue を立てる（同じ Issue が開いていれば立てない）。
+# 処理の中身は bin/check_eccube_update.sh にあり、手元でも同じことを試せる。
+#
+# 注意：公開リポジトリでは、60日間コミットがないと定期実行が自動で止まる。
+# 止まったら Actions の画面から有効にし直す。
+name: EC-CUBE の更新確認
+
+on:
+  schedule:
+    # 毎週月曜 9:00（日本時間）。cron は UTC で書く。
+    - cron: "0 0 * * 1"
+  # Actions の画面から手で実行できるようにする
+  workflow_dispatch:
+
+# 既定では権限を与えず、必要なジョブにだけ付ける
+permissions: {}
+
+# 定期実行と手動実行が重なると、同じ Issue が2つ立つことがある。1つずつ順に動かす。
+concurrency:
+  group: eccube-update
+  cancel-in-progress: false
+
+jobs:
+  check:
+    name: 新しい版の確認
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read # リポジトリを取得して、bin/eccube.sh の EC_VERSION を読む
+      issues: write # 新しい版があれば Issue を立てる
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: 新しい版があれば Issue を立てる
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: bin/check_eccube_update.sh --create-issue
