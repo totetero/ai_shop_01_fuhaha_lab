@@ -18,6 +18,7 @@ EC-CUBE 本体はこのリポジトリでは管理しません。`bin/eccube.sh`
 
 ```
 bin/eccube.sh              ローカル環境の操作（docker compose のラッパー）
+bin/fuhaha_serve.sh        ai_dashboard の「serve 起動」から呼ぶ起動スクリプト
 docker-compose.local.yml   EC-CUBE 付属の compose に重ねる、このプロジェクト用の設定
 plugins/                   自作プラグイン（ec-cube/app/Plugin/ にマウントする）
 ec-cube/                   EC-CUBE 本体（自動で取得。git 管理外）
@@ -46,6 +47,17 @@ bin/eccube.sh logs -f ec-cube
 
 ショップのポートは `EC_PORT=8113 bin/eccube.sh up -d` のように変えられます。
 MailCatcher と MySQL のポートは固定なので、同じポートを使う別の環境とは同時に起動できません。
+
+### ai_dashboard から起動する
+
+開発環境のダッシュボード（ai_dashboard）の「serve 起動」ボタンは、`bin/fuhaha_serve.sh` を呼んで EC-CUBE を起動します。
+ショップのポートはダッシュボードが割り当てます。停止ボタンを押すとコンテナが止まります（DB の中身は残ります）。
+
+手で同じ動きをさせるときは次のようにします。Ctrl+C でコンテナごと止まります。
+
+```bash
+bin/fuhaha_serve.sh -p 8080
+```
 
 ### 停止・初期化
 
