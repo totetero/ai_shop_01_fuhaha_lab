@@ -1,0 +1,24 @@
+# ワークフローで使うアクションの更新を、Dependabot がプルリクで提案する。
+# アクションはコミットのハッシュで固定しているので、Dependabot がハッシュとコメントのバージョンを書き換える。
+#
+# 対象外のもの（手で更新する）：
+# - ci.yml の docker run で使うイメージ（actionlint、zizmor）
+# - EC-CUBE 本体（bin/eccube.sh の EC_VERSION と EC_COMMIT）
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+      timezone: Asia/Tokyo
+    # 公開直後の版は、乗っ取りなどで悪意のあるコードが入っていても気づかれていないことがある。
+    # 公開から7日たったものだけを提案する。
+    cooldown:
+      default-days: 7
+    # 複数のアクションの更新を1つのプルリクにまとめる
+    groups:
+      actions:
+        patterns:
+          - "*"
+    commit-message:
+      prefix: "依存更新"
