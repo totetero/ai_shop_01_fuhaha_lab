@@ -19,6 +19,7 @@ EC-CUBE 本体はこのリポジトリでは管理しません。`bin/eccube.sh`
 ```
 bin/eccube.sh              ローカル環境の操作（docker compose のラッパー）
 bin/fuhaha_serve.sh        ai_dashboard の「serve 起動」から呼ぶ起動スクリプト
+bin/check_eccube_update.sh EC-CUBE の新しい版が出ていないかの確認
 docker-compose.local.yml   EC-CUBE 付属の compose に重ねる、このプロジェクト用の設定
 plugins/                   自作プラグイン（ec-cube/app/Plugin/ にマウントする）
 ec-cube/                   EC-CUBE 本体（自動で取得。git 管理外）
@@ -70,6 +71,8 @@ bin/eccube.sh down -v
 ```
 
 ## EC-CUBE のバージョンを変えるとき
+
+EC-CUBE の新しい正式リリースが出ると、ワークフロー「EC-CUBE の更新確認」が週に1回確かめて Issue を立てます。手元では `bin/check_eccube_update.sh` で同じ確認ができます。
 
 1. `bin/eccube.sh` の `EC_VERSION` と `EC_COMMIT`（そのタグのコミットのハッシュ）を書き換える
 2. `bin/eccube.sh down -v` で停止し、`ec-cube/` を削除する
