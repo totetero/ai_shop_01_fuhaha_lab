@@ -31,6 +31,22 @@ jobs:
       - name: シェルスクリプトのチェック（shellcheck）
         run: shellcheck bin/*.sh
 
+      # ワークフローの書式と式の誤りを見つける。
+      # イメージはタグを付け替えられないよう、ダイジェストで固定する。
+      - name: ワークフローのチェック（actionlint）
+        run: |
+          docker run --rm -v "$PWD:/repo" -w /repo \
+            rhysd/actionlint:1.7.12@sha256:b1934ee5f1c509618f2508e6eb47ee0d3520686341fec936f3b79331f9315667 \
+            -color=false
+
+      # ワークフローのセキュリティ上の問題（権限の付けすぎ、外部入力の埋め込みなど）を見つける。
+      # トークンを渡さないよう、GitHub の API を使わない --offline で動かす。
+      - name: ワークフローのセキュリティチェック（zizmor）
+        run: |
+          docker run --rm -v "$PWD:/repo:ro" -w /repo \
+            ghcr.io/zizmorcore/zizmor:1.33.1@sha256:ecd3ffe6158de1322e05a044ed43749bee12b1dccb7e1a7859bc6ac4b2a1c516 \
+            --offline .github/workflows
+
       - name: PHP の構文チェック（php -l、EC-CUBE と同じ PHP 8.1）
         run: |
           files=$(find plugins -name '*.php' | sort)
