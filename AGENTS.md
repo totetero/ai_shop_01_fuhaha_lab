@@ -31,6 +31,7 @@
 - EC-CUBE 本体はリポジトリで管理しません。`bin/eccube.sh` が公式リポジトリから `ec-cube/` に取得します（git 管理外）。
 - `ec-cube/` の中は直接編集しません。編集しても git に残らず、本体を取得し直すと消えます。
 - カスタマイズは `plugins/` のプラグインで行い、`docker-compose.local.yml` で `ec-cube/app/Plugin/` にマウントします。
+- 見た目は `theme/template/` に標準テンプレートを上書きするファイルだけを置き、`ec-cube/app/template/default/` にマウントします。標準のファイルをコピーするときは、コピーしたままの状態を独自の変更と別のコミットにします。
 - EC-CUBE のバージョンを変えるときは、`bin/eccube.sh` の `EC_VERSION` と `EC_COMMIT` を書き換えます。
 
 ## セキュリティ
