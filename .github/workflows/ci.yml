@@ -95,6 +95,19 @@ jobs:
           done
           exit $status
 
+      # サンプルデータを片付けて、チャンネルの商品を登録するプラグイン（plugins/FuhahaSetup）
+      - name: 初期データのプラグインを有効にして、商品が表示されるか確認
+        run: |
+          docker exec -u www-data ai_shop_01-ec-cube-1 bin/console eccube:plugin:install --code=FuhahaSetup --if-not-exists
+          docker exec -u www-data ai_shop_01-ec-cube-1 bin/console eccube:plugin:enable --code=FuhahaSetup
+          html=$(curl -fs http://localhost:8080/products/list)
+          echo "$html" | grep -q 'AI旅猫電車 ロゴステッカー'
+          if echo "$html" | grep -q '彩のジェラートCUBE'; then
+            echo "サンプル商品が残っています" >&2
+            exit 1
+          fi
+          curl -fs -o /dev/null http://localhost:8080/
+
       - name: 失敗したときに EC-CUBE のログを表示
         if: failure()
         run: |

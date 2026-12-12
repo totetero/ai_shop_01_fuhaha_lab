@@ -1,0 +1,9 @@
+{
+  "name": "ec-cube/fuhahasetup",
+  "version": "1.0.0",
+  "description": "サンプルデータを片付けて、チャンネルのカテゴリと商品を登録する",
+  "type": "eccube-plugin",
+  "extra": {
+    "code": "FuhahaSetup"
+  }
+}

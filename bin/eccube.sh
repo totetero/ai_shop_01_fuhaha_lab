@@ -38,6 +38,8 @@ for plugin in "$ROOT"/plugins/*/; do
   [ -d "$plugin" ] || continue
   mkdir -p "$EC_DIR/app/Plugin/$(basename "$plugin")"
 done
+# テーマの画像のマウント先も同じ理由で先に作る
+mkdir -p "$EC_DIR/html/user_data/fuhaha"
 
 # コンテナ内の www-data を自分の UID/GID に合わせる（マウントしたソースを書き換えられるように）
 GID="$(id -g)"
