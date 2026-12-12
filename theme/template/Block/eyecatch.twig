@@ -1,0 +1,28 @@
+{#
+This file is part of EC-CUBE
+
+Copyright(c) EC-CUBE CO.,LTD. All Rights Reserved.
+
+http://www.ec-cube.co.jp/
+
+For the full copyright and license information, please view the LICENSE
+file that was distributed with this source code.
+#}
+{#
+EC-CUBE 標準の eyecatch.twig（新入荷商品特集）をもとに、ショップの紹介に差し替えたもの。
+文言はこのショップ専用なので、翻訳ファイルを通さず直接書いている。
+#}
+
+<div class="ec-role">
+    <div class="ec-eyecatchRole">
+        <div class="ec-eyecatchRole__image">
+            <img src="{{ asset('fuhaha/img/about.jpg', 'user_data') }}" alt="" role="presentation"/>
+        </div>
+        <div class="ec-eyecatchRole__intro">
+            <p class="ec-eyecatchRole__introEnTitle">ABOUT</p>
+            <p class="ec-eyecatchRole__introTitle">YouTube チャンネルのグッズショップです</p>
+            <p class="ec-eyecatchRole__introDescription">「AI旅猫電車」と「AI運命のキノコ」のグッズを扱っています。<br>動画に登場するロゴやキャラクターを、手元に置けるかたちにしました。</p>
+            <a class="ec-blockBtn--top" href="{{ url('product_list') }}">商品一覧を見る</a>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,40 @@
+{#
+This file is part of EC-CUBE
+
+Copyright(c) EC-CUBE CO.,LTD. All Rights Reserved.
+
+http://www.ec-cube.co.jp/
+
+For the full copyright and license information, please view the LICENSE
+file that was distributed with this source code.
+#}
+{#
+EC-CUBE 標準の topic.twig（特集）をもとに、チャンネル別のカテゴリへのバナーに差し替えたもの。
+#}
+
+<div class="ec-topicRole">
+    <div class="ec-role">
+        <div class="ec-secHeading">
+            <span class="ec-secHeading__en">CHANNELS</span>
+            <span class="ec-secHeading__line"></span>
+            <span class="ec-secHeading__ja">チャンネルから探す</span>
+        </div>
+        <div class="ec-topicRole__list">
+            {% set channels = [
+                {category: 'AI旅猫電車', image: 'fuhaha/img/bnr_cat_train.jpg', title: 'AI旅猫電車 — 猫の電車で、ローカル線とご当地グルメの旅'},
+                {category: 'AI運命のキノコ', image: 'fuhaha/img/bnr_mushroom.jpg', title: 'AI運命のキノコ — キノコを食べて変身する、森の動物たちのバトル'},
+            ] %}
+            {% for channel in channels %}
+                {# カテゴリの ID は環境ごとに違うので、名前で探す。見つからなければ商品一覧へ #}
+                {% set Category = repository('Eccube\\Entity\\Category').findOneBy({name: channel.category}) %}
+                {% set link = Category ? url('product_list', {category_id: Category.id}) : url('product_list') %}
+                <div class="ec-topicRole__listItem">
+                    <a href="{{ link }}">
+                        <img src="{{ asset(channel.image, 'user_data') }}" alt="{{ channel.category }}">
+                    </a>
+                    <p class="ec-topicRole__listItemTitle">{{ channel.title }}</p>
+                </div>
+            {% endfor %}
+        </div>
+    </div>
+</div>

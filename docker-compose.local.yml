@@ -5,8 +5,16 @@ services:
     # ports は複数ファイルを重ねると「追加」になるため、!override で置き換える。
     ports: !override
       - "${EC_PORT:-8080}:80"
-    # 自作プラグインは plugins/ で管理し、ec-cube/app/Plugin/ にマウントする。
-    # プラグインを追加したら、ここに1行ずつ追記する。
     # volumes は重ねると「追加」になるので、付属の ".:/var/www/html" はそのまま残る。
-    # volumes:
-    #   - "../plugins/Example:/var/www/html/app/Plugin/Example:cached"
+    # パスは ec-cube/ から見た相対パス。
+    volumes:
+      # 自作プラグインは plugins/ で管理し、ec-cube/app/Plugin/ にマウントする。
+      # プラグインを追加したら、ここに1行ずつ追記する。
+      - "../plugins/FuhahaSetup:/var/www/html/app/Plugin/FuhahaSetup:cached"
+      # ショップの見た目（テーマ）。標準テンプレートを上書きするファイルだけを theme/template/ に置く。
+      # app/template/default/ は EC-CUBE が標準テンプレートより先に探す場所なので、
+      # ここに置いたファイルが優先される。管理画面の「ページ管理」「ブロック管理」で
+      # 編集した内容もここに保存されるので、git に残る。
+      - "../theme/template:/var/www/html/app/template/default:cached"
+      # テーマで使う画像。テンプレートからは asset('fuhaha/img/...', 'user_data') で参照する。
+      - "../theme/html:/var/www/html/html/user_data/fuhaha:cached"
