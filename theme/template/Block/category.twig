@@ -8,6 +8,9 @@ http://www.ec-cube.co.jp/
 For the full copyright and license information, please view the LICENSE
 file that was distributed with this source code.
 #}
+{#
+EC-CUBE 標準の category.twig をもとに、登録済みのカテゴリを並べるように差し替えたもの。
+#}
 
 <div class="ec-categoryRole">
     <div class="ec-role">
@@ -17,21 +20,12 @@ file that was distributed with this source code.
             <span class="ec-secHeading__ja">{{ 'front.block.category.category__ja'|trans }}</span>
         </div>
         <div class="ec-categoryRole__list">
-            <div class="ec-categoryRole__listItem">
-                <a href="{{ url('product_list') }}?category_id=2">
-                    <img src="{{ asset('assets/img/top/fpo_355x150.png') }}">
-                </a>
-            </div>
-            <div class="ec-categoryRole__listItem">
-                <a href="{{ url('product_list') }}?category_id=1">
-                    <img src="{{ asset('assets/img/top/fpo_355x150.png') }}">
-                </a>
-            </div>
-            <div class="ec-categoryRole__listItem">
-                <a href="{{ url('product_list') }}?category_id=5">
-                    <img src="{{ asset('assets/img/top/fpo_355x150.png') }}">
-                </a>
-            </div>
+            {# 標準のブロックはカテゴリの ID と仮画像を直接書いた見本なので、登録済みの親カテゴリを並べる #}
+            {% for Category in repository('Eccube\\Entity\\Category').findBy({Parent: null}, {sort_no: 'DESC'}) %}
+                <div class="ec-categoryRole__listItem">
+                    <a class="ec-blockBtn--action" href="{{ url('product_list', {category_id: Category.id}) }}">{{ Category.name }}</a>
+                </div>
+            {% endfor %}
         </div>
     </div>
 </div>

@@ -8,6 +8,9 @@ http://www.ec-cube.co.jp/
 For the full copyright and license information, please view the LICENSE
 file that was distributed with this source code.
 #}
+{#
+EC-CUBE 標準の index.twig をもとに、トップのスライド画像をチャンネルのバナーに差し替えたもの。
+#}
 {% extends 'default_frame.twig' %}
 
 {% set body_class = 'front_page' %}
@@ -106,9 +109,9 @@ file that was distributed with this source code.
 {% block main %}
     <div class="ec-sliderRole">
         <div class="main_visual">
-            <div class="item slick-slide"><img src="{{ asset('assets/img/top/img_hero_pc01.jpg') }}"></div>
-            <div class="item slick-slide"><img src="{{ asset('assets/img/top/img_hero_pc02.jpg') }}"></div>
-            <div class="item slick-slide"><img src="{{ asset('assets/img/top/img_hero_pc03.jpg') }}"></div>
+            {# チャンネルのバナー。画像は theme/html/img/（html/user_data/fuhaha/img/ にマウント） #}
+            <div class="item slick-slide"><img src="{{ asset('fuhaha/img/hero_cat_train.jpg', 'user_data') }}" alt="AI旅猫電車"></div>
+            <div class="item slick-slide"><img src="{{ asset('fuhaha/img/hero_mushroom.jpg', 'user_data') }}" alt="AI運命のキノコ"></div>
         </div>
     </div>
 {% endblock %}
