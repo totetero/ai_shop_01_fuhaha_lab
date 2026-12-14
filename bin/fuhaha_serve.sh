@@ -5,7 +5,7 @@
 #   bash bin/fuhaha_serve.sh --port-serve <ショップのポート> --port-pma <phpMyAdmin のポート> --host 127.0.0.1
 #
 # ポートが 1 つだけのときは -p <ポート> でショップのポートを渡す（phpMyAdmin は既定の 8081）。
-# 手で動かすときも同じ形で使える（ポートを省くとショップは 8080、phpMyAdmin は 8081）。
+# 手で動かすときも同じ形で使える（省いたときはショップが 8080、phpMyAdmin が 8081、ショップの公開先が 0.0.0.0）。
 # コンテナを起動したら EC-CUBE のログを流し続け、Ctrl+C でコンテナを止める。
 # 止めるのは stop なので、コンテナと DB の中身は残り、次の起動が速い。
 set -euo pipefail
@@ -15,6 +15,7 @@ ECCUBE="$ROOT/bin/eccube.sh"
 
 port=8080
 pma_port=8081
+host=0.0.0.0
 while [ $# -gt 0 ]; do
   case "$1" in
     -p | --port | --port-serve)
@@ -26,7 +27,8 @@ while [ $# -gt 0 ]; do
       shift 2
       ;;
     --host)
-      # docker はもともと 0.0.0.0 でポートを公開するので、値は使わない
+      # ショップを公開するアドレス。phpMyAdmin はこの値にかかわらず 127.0.0.1 に限定している
+      host="${2:-}"
       shift 2
       ;;
     *)
@@ -42,10 +44,16 @@ for p in "$port" "$pma_port"; do
     exit 2
   fi
 done
+# docker のポート公開に渡すので、IPv4 アドレスだけを受け付ける
+if ! [[ "$host" =~ ^[0-9]{1,3}(\.[0-9]{1,3}){3}$ ]]; then
+  echo "アドレスの指定が正しくありません（IPv4 アドレスで指定してください）: $host" >&2
+  exit 2
+fi
 if [ "$port" = "$pma_port" ]; then
   echo "ショップと phpMyAdmin に同じポートは使えません: $port" >&2
   exit 2
 fi
+export EC_HOST="$host"
 export EC_PORT="$port"
 export PMA_PORT="$pma_port"
 

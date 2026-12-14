@@ -2,9 +2,10 @@
 services:
   ec-cube:
     # 付属の設定はショップのポートが 8080 固定なので、EC_PORT で変えられるようにする。
+    # 公開するアドレスは EC_HOST で変えられる（既定は 0.0.0.0。bin/fuhaha_serve.sh は --host の値を入れる）。
     # ports は複数ファイルを重ねると「追加」になるため、!override で置き換える。
     ports: !override
-      - "${EC_PORT:-8080}:80"
+      - "${EC_HOST:-0.0.0.0}:${EC_PORT:-8080}:80"
     # volumes は重ねると「追加」になるので、付属の ".:/var/www/html" はそのまま残る。
     # パスは ec-cube/ から見た相対パス。
     volumes:

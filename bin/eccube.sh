@@ -8,7 +8,7 @@
 #   bin/eccube.sh down -v           # 停止して DB なども削除
 #
 # EC-CUBE 本体は ec-cube/ に公式リポジトリから取得する（git 管理外）。
-# 環境変数 EC_PORT でショップのポートを変えられる（既定は 8080）。
+# 環境変数 EC_PORT でショップのポートを、EC_HOST で公開するアドレスを変えられる（既定は 8080 と 0.0.0.0）。
 # DB を確認するための phpMyAdmin も一緒に起動する。ポートは PMA_PORT で変えられる（既定は 8081）。
 set -euo pipefail
 
