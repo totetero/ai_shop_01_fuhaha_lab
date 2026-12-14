@@ -52,7 +52,7 @@ bin/eccube.sh logs -f ec-cube
 上の ID とパスワードはローカル開発専用の初期値です。本番環境では使いません。
 
 ショップのポートは `EC_PORT=8113 bin/eccube.sh up -d` のように変えられます。phpMyAdmin のポートも同じように `PMA_PORT` で変えられます。
-phpMyAdmin は自分の PC からだけ開けるように `127.0.0.1` に限定しています。本番環境には入れません。
+phpMyAdmin、MySQL、MailCatcher は自分の PC からだけ開けるように `127.0.0.1` に限定しています。phpMyAdmin は本番環境には入れません。
 MailCatcher と MySQL のポートは固定なので、同じポートを使う別の環境とは同時に起動できません。
 
 ### ai_dashboard から起動する
