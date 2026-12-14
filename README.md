@@ -12,6 +12,7 @@ YouTube チャンネルのグッズを販売する EC サイトです。[EC-CUBE
 | 言語 / フレームワーク | PHP 8.1 / Symfony 6.4 |
 | DB | MySQL 8.0 |
 | メール確認（ローカルのみ） | MailCatcher |
+| DB の確認（ローカルのみ） | phpMyAdmin |
 
 EC-CUBE 本体はこのリポジトリでは管理しません。`bin/eccube.sh` が初回に公式リポジトリから `ec-cube/` へ取得します（git 管理外）。
 このリポジトリで管理するのは、自作のプラグインと、環境を動かすための設定だけです。
@@ -21,6 +22,7 @@ bin/eccube.sh              ローカル環境の操作（docker compose のラ�
 bin/fuhaha_serve.sh        ai_dashboard の「serve 起動」から呼ぶ起動スクリプト
 bin/check_eccube_update.sh EC-CUBE の新しい版が出ていないかの確認
 docker-compose.local.yml   EC-CUBE 付属の compose に重ねる、このプロジェクト用の設定
+docker-compose.phpmyadmin.yml  DB を確認するための phpMyAdmin（ローカル専用）
 plugins/                   自作プラグイン（ec-cube/app/Plugin/ にマウントする）
 theme/template/            標準テンプレートを上書きするテンプレート（ec-cube/app/template/default/ にマウントする）
 theme/html/                テーマで使う画像（ec-cube/html/user_data/fuhaha/ にマウントする）
@@ -45,20 +47,26 @@ bin/eccube.sh logs -f ec-cube
 | 管理画面 | http://localhost:8080/admin/ （ID: `admin` / パスワード: `password`） |
 | 送信メールの確認（MailCatcher） | http://localhost:1080/ |
 | MySQL | `localhost:13306`（ユーザー: `dbuser` / パスワード: `secret` / DB: `eccubedb`） |
+| DB の確認（phpMyAdmin） | http://localhost:8081/ （`dbuser` で自動ログイン） |
 
 上の ID とパスワードはローカル開発専用の初期値です。本番環境では使いません。
 
-ショップのポートは `EC_PORT=8113 bin/eccube.sh up -d` のように変えられます。
+ショップのポートは `EC_PORT=8113 bin/eccube.sh up -d` のように変えられます。phpMyAdmin のポートも同じように `PMA_PORT` で変えられます。
+phpMyAdmin、MySQL、MailCatcher は自分の PC からだけ開けるように `127.0.0.1` に限定しています。phpMyAdmin は本番環境には入れません。
 MailCatcher と MySQL のポートは固定なので、同じポートを使う別の環境とは同時に起動できません。
 
 ### ai_dashboard から起動する
 
 開発環境のダッシュボード（ai_dashboard）の「serve 起動」ボタンは、`bin/fuhaha_serve.sh` を呼んで EC-CUBE を起動します。
-ショップのポートはダッシュボードが割り当てます。停止ボタンを押すとコンテナが止まります（DB の中身は残ります）。
+ショップと phpMyAdmin のポートはダッシュボードが割り当てます（ダッシュボードの `config/ports.json` に `{ "serve": <ショップ>, "pma": <phpMyAdmin> }` の形で書きます）。
+停止ボタンを押すとコンテナが止まります（DB の中身は残ります）。
 
 手で同じ動きをさせるときは次のようにします。Ctrl+C でコンテナごと止まります。
 
 ```bash
+bin/fuhaha_serve.sh --port-serve 8080 --port-pma 8081
+
+# ショップのポートだけ指定する形も使える（phpMyAdmin は 8081）
 bin/fuhaha_serve.sh -p 8080
 ```
 

@@ -1,0 +1,19 @@
+# ローカル環境で DB の中身をブラウザから確認するための phpMyAdmin（bin/eccube.sh から使う）。
+# 開発専用。本番環境では使わない。
+services:
+  phpmyadmin:
+    # バージョンは固定する。更新するときはタグを書き換える。
+    image: phpmyadmin:5.2.3
+    depends_on:
+      mysql:
+        condition: service_healthy
+    environment:
+      PMA_HOST: mysql
+      # ローカル専用の値（ec-cube/docker-compose.mysql.yml と同じ）で自動ログインする
+      PMA_USER: dbuser
+      PMA_PASSWORD: secret
+    ports:
+      # 自分の PC からだけ開けるように 127.0.0.1 に限定する
+      - "127.0.0.1:${PMA_PORT:-8081}:80"
+    networks:
+      - backend
