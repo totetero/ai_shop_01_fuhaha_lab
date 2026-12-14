@@ -58,11 +58,15 @@ MailCatcher と MySQL のポートは固定なので、同じポートを使う�
 ### ai_dashboard から起動する
 
 開発環境のダッシュボード（ai_dashboard）の「serve 起動」ボタンは、`bin/fuhaha_serve.sh` を呼んで EC-CUBE を起動します。
-ショップのポートはダッシュボードが割り当てます。停止ボタンを押すとコンテナが止まります（DB の中身は残ります）。
+ショップと phpMyAdmin のポートはダッシュボードが割り当てます（ダッシュボードの `config/ports.json` に `{ "serve": <ショップ>, "pma": <phpMyAdmin> }` の形で書きます）。
+停止ボタンを押すとコンテナが止まります（DB の中身は残ります）。
 
 手で同じ動きをさせるときは次のようにします。Ctrl+C でコンテナごと止まります。
 
 ```bash
+bin/fuhaha_serve.sh --port-serve 8080 --port-pma 8081
+
+# ショップのポートだけ指定する形も使える（phpMyAdmin は 8081）
 bin/fuhaha_serve.sh -p 8080
 ```
 

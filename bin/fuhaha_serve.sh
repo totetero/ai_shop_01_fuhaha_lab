@@ -2,9 +2,10 @@
 # ai_dashboard の「serve 起動」ボタンから呼ばれ、EC-CUBE のローカル環境を起動する。
 # ダッシュボードは tmux の中で次の形で実行し、停止するときは Ctrl+C を送る。
 #
-#   bash bin/fuhaha_serve.sh -p <ポート> --host 0.0.0.0
+#   bash bin/fuhaha_serve.sh --port-serve <ショップのポート> --port-pma <phpMyAdmin のポート> --host 127.0.0.1
 #
-# 手で動かすときも同じ形で使える（-p を省くとショップは 8080）。
+# ポートが 1 つだけのときは -p <ポート> でショップのポートを渡す（phpMyAdmin は既定の 8081）。
+# 手で動かすときも同じ形で使える（ポートを省くとショップは 8080、phpMyAdmin は 8081）。
 # コンテナを起動したら EC-CUBE のログを流し続け、Ctrl+C でコンテナを止める。
 # 止めるのは stop なので、コンテナと DB の中身は残り、次の起動が速い。
 set -euo pipefail
@@ -13,10 +14,15 @@ ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 ECCUBE="$ROOT/bin/eccube.sh"
 
 port=8080
+pma_port=8081
 while [ $# -gt 0 ]; do
   case "$1" in
-    -p | --port)
+    -p | --port | --port-serve)
       port="${2:-}"
+      shift 2
+      ;;
+    --port-pma)
+      pma_port="${2:-}"
       shift 2
       ;;
     --host)
@@ -30,11 +36,18 @@ while [ $# -gt 0 ]; do
   esac
 done
 
-if ! [[ "$port" =~ ^[0-9]+$ ]] || [ "$port" -lt 1 ] || [ "$port" -gt 65535 ]; then
-  echo "ポートの指定が正しくありません: $port" >&2
+for p in "$port" "$pma_port"; do
+  if ! [[ "$p" =~ ^[0-9]+$ ]] || [ "$p" -lt 1 ] || [ "$p" -gt 65535 ]; then
+    echo "ポートの指定が正しくありません: $p" >&2
+    exit 2
+  fi
+done
+if [ "$port" = "$pma_port" ]; then
+  echo "ショップと phpMyAdmin に同じポートは使えません: $port" >&2
   exit 2
 fi
 export EC_PORT="$port"
+export PMA_PORT="$pma_port"
 
 logs_pid=""
 
@@ -60,7 +73,7 @@ trap 'exit 130' INT
 trap 'exit 143' TERM
 trap 'exit 129' HUP
 
-echo "EC-CUBE を起動します（ショップ: http://localhost:$port/）"
+echo "EC-CUBE を起動します（ショップ: http://localhost:$port/、phpMyAdmin: http://localhost:$pma_port/）"
 "$ECCUBE" up -d
 
 # 初回は composer install と DB の初期化で数分かかる。
