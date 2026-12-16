@@ -3,6 +3,7 @@
 YouTube チャンネルのグッズを販売する EC サイトです。[EC-CUBE](https://www.ec-cube.net/) 4.3.1-p1 で構築しています。
 
 開発ルールは [AGENTS.md](AGENTS.md) を参照してください。
+ステージングと本番の計画は [docs/deploy-plan.md](docs/deploy-plan.md) にまとめています。
 
 ## 構成
 
